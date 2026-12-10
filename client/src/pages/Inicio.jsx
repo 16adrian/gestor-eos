@@ -47,7 +47,13 @@ export default function Inicio() {
         <Link to="/core/ranking" className="tarjeta tarjeta--enlace">
           <strong>Ranking de modelos</strong>
           <span className="tarjeta__detalle">¿Qué modelos conviene renovar o dejar de comprar? Riesgo y Pareto.</span>
+        </Link> 
+
+        <Link to="/core/recomendador" className="tarjeta tarjeta--enlace">
+          <strong>Recomendador por reglas</strong>
+          <span className="tarjeta__detalle">¿Qué modelo conviene comprar? Lo decide con las reglas de la tabla «reglas» y dice cuánto % rinde más.</span>
         </Link>
+
       </div>
     </section>
   );

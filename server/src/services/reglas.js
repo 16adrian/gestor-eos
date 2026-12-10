@@ -4,6 +4,9 @@
 // `revisar` lanza un error 400 con el motivo de cada campo.
 const { consultar } = require('../config/db');
 const { calcularPerdida } = require('./perdidas');
+
+const { INDICADORES } = require('./indicadores');
+
 const {
   validarRuc, validarIdentificacion, validarSerie, esFechaFutura, revisar,
 } = require('../utils/validaciones');
@@ -250,4 +253,43 @@ module.exports = {
       return datos;
     },
   },
+
+
+  // Tabla nueva del CORE: reglas del recomendador
+  reglas: {
+    async validar(cuerpo, actual) {
+      const datos = {
+        nombre: texto(cuerpo.nombre),
+        indicador: texto(cuerpo.indicador),
+        peso: numero(cuerpo.peso) ?? 0,
+        limite: numero(cuerpo.limite),
+        activa: cuerpo.activa === undefined ? true : booleano(cuerpo.activa),
+      };
+      const errores = {};
+      exigirTexto(errores, 'nombre', datos.nombre, 'El nombre');
+      if (!INDICADORES[datos.indicador]) errores.indicador = 'Elige un indicador de la lista';
+      if (!Number.isInteger(datos.peso) || datos.peso < 0 || datos.peso > 100) {
+        errores.peso = 'El peso debe ser un número entero de 0 a 100';
+      }
+      if (datos.limite !== null && !(datos.limite >= 0)) errores.limite = 'El límite debe ser un número mayor o igual a 0';
+      if (datos.peso === 0 && datos.limite === null) {
+        errores.limite = 'Una regla sin peso necesita un límite; si no, no hace nada';
+      }
+
+      // Regla entre filas: los pesos de las reglas activas son porcentajes y no pueden pasar de 100
+      if (datos.activa && !errores.peso) {
+        const [{ suma }] = await consultar(
+          'SELECT COALESCE(SUM(peso), 0)::int AS suma FROM reglas WHERE activa AND id <> $1',
+          [actual ? actual.id : 0],
+        );
+        if (suma + datos.peso > 100) {
+          errores.peso = `Con este peso las reglas activas sumarían ${suma + datos.peso} %. Quedan ${100 - suma} % libres: baja primero el peso de otra regla`;
+        }
+      }
+      revisar(errores);
+      return datos;
+    },
+  },
+
+
 };

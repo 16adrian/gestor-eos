@@ -7,7 +7,7 @@
 
 DROP VIEW IF EXISTS v_equipos, v_modelos, v_coberturas, v_incidentes, v_ventas, v_mantenimientos, v_reclamos CASCADE;
 DROP FUNCTION IF EXISTS fn_equipos(date);
-DROP TABLE IF EXISTS reclamos, mantenimientos, ventas, incidentes, equipos, coberturas, piezas, modelos,
+DROP TABLE IF EXISTS reglas, reclamos, mantenimientos, ventas, incidentes, equipos, coberturas, piezas, modelos,
                      tipos_equipo, marcas, empresas, usuarios CASCADE;
 
 -- ---------- Usuarios (login del administrador) ----------
@@ -127,6 +127,35 @@ CREATE TABLE reclamos (
   descripcion VARCHAR(250),
   resuelto    BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- ---------- Reglas del recomendador (tabla nueva del CORE) ----------
+-- Cada fila es un criterio para comparar los modelos de equipo.
+--   peso   = cuánto importa ese criterio en el puntaje (0 a 100; los activos suman como máximo 100)
+--   limite = valor que un modelo no puede pasar; si lo pasa, queda descartado
+CREATE TABLE reglas (
+  id        SERIAL PRIMARY KEY,
+  nombre    VARCHAR(80) NOT NULL,
+  indicador VARCHAR(40) NOT NULL UNIQUE
+            CHECK (indicador IN ('rendimiento_pct', 'utilidad_36', 'tarifa_media', 'meses_recuperacion',
+                                 'robos_por_100', 'garantias_por_100', 'perdida_garantia_por_equipo',
+                                 'mantenimiento_por_equipo', 'reclamos_por_100', 'pct_vencido', 'equipos')),
+  peso      INT NOT NULL DEFAULT 0 CHECK (peso BETWEEN 0 AND 100),
+  limite    NUMERIC(12,2) CHECK (limite >= 0),
+  activa    BOOLEAN NOT NULL DEFAULT TRUE,
+  CONSTRAINT ck_reglas_hace_algo CHECK (peso > 0 OR limite IS NOT NULL)
+);
+
+-- Reglas iniciales (pesos activos = 90 %: queda 10 % libre para crear una regla en la demo)
+INSERT INTO reglas (nombre, indicador, peso, limite) VALUES
+  ('Rendimiento de la inversión',        'rendimiento_pct',             25, NULL),
+  ('Utilidad por contrato de 36 meses',  'utilidad_36',                 20, NULL),
+  ('Riesgo de robo',                     'robos_por_100',               20, 12),
+  ('Recuperación rápida de la compra',   'meses_recuperacion',          10, 30),
+  ('Pérdida por garantías no cubiertas', 'perdida_garantia_por_equipo', 10, NULL),
+  ('Costo de mantenimiento',             'mantenimiento_por_equipo',     5, NULL),
+  ('Muestra mínima de equipos',          'equipos',                      0, 5);
+
+
 
 CREATE INDEX ix_equipos_modelo   ON equipos(modelo_id);
 CREATE INDEX ix_equipos_empresa  ON equipos(empresa_id);

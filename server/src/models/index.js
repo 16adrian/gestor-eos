@@ -123,4 +123,15 @@ module.exports = {
     etiqueta: "serie || ' - ' || motivo",
     filtros: { marca_id: 'marca_id = ?', modelo_id: 'modelo_id = ?', equipo_id: 'equipo_id = ?', motivo: 'motivo = ?' },
   }),
+
+   
+  // Tabla nueva del CORE: las reglas con las que el recomendador compara los modelos
+  reglas: new Modelo({
+    tabla: 'reglas',
+    columnas: ['nombre', 'indicador', 'peso', 'limite', 'activa'],
+    buscarEn: ['nombre', 'indicador'],
+    orden: 'activa DESC, peso DESC, nombre',
+    filtros: { activa: 'activa = ?::boolean' },
+  }),
+
 };

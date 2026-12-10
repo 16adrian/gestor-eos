@@ -203,6 +203,31 @@ const recursos = {
   },
 
   piezas: { titulo: 'Piezas', singular: 'pieza', columnas: [{ campo: 'nombre', titulo: 'Nombre' }], campos: [{ nombre: 'nombre', etiqueta: 'Nombre', requerido: true }] },
+
+
+  // Tabla nueva del CORE: reglas con las que el recomendador compara los modelos
+  reglas: {
+    titulo: 'Reglas del recomendador',
+    singular: 'regla',
+    columnas: [
+      { campo: 'nombre', titulo: 'Regla', enlace: () => '/core/recomendador' },
+      { campo: 'indicador', titulo: 'Indicador' },
+      { campo: 'peso', titulo: 'Peso', formato: 'porcentaje' },
+      { campo: 'limite', titulo: 'Límite', formato: 'decimal' },
+      { campo: 'activa', titulo: 'Activa', formato: 'siNo' },
+    ],
+    campos: [
+      { nombre: 'nombre', etiqueta: 'Nombre de la regla', requerido: true },
+      { nombre: 'indicador', etiqueta: 'Indicador que compara', tipo: 'select', recurso: 'indicadores', requerido: true },
+      { nombre: 'peso', etiqueta: 'Peso (%)', tipo: 'number', requerido: true, min: 0, ayuda: 'Entero de 0 a 100. Las reglas activas suman como máximo 100 %' },
+      { nombre: 'limite', etiqueta: 'Límite (opcional)', tipo: 'number', min: 0, ayuda: 'Si un modelo no lo cumple, queda descartado' },
+      { nombre: 'activa', etiqueta: 'Regla activa', tipo: 'checkbox', porDefecto: true },
+    ],
+    // Al elegir el indicador, el servidor explica si "más alto" o "más bajo" es mejor
+    aviso: { url: '/indicadores/consulta', necesita: ['indicador'] },
+  },
+
+
 };
 
 export default recursos;

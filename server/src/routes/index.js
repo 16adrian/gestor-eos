@@ -3,6 +3,7 @@ const express = require('express');
 const requiereLogin = require('../middlewares/auth');
 const { login } = require('../controllers/authController');
 const core = require('../controllers/coreController');
+const recomendador = require('../controllers/recomendadorController'); //
 const crearControlador = require('../controllers/crudController');
 const modelos = require('../models');
 
@@ -25,6 +26,12 @@ router.get('/core/ranking', core.ranking);
 router.get('/core/equipos/:id', core.fichaEquipo);
 router.post('/equipos/:id/renovar', core.renovar);
 router.get('/coberturas/consulta', core.consultarCobertura);
+
+
+// Core: recomendador por reglas (tabla `reglas`)
+router.get('/core/recomendacion', recomendador.recomendacion);
+router.get('/indicadores/opciones', recomendador.indicadoresOpciones);
+router.get('/indicadores/consulta', recomendador.indicadorConsulta);
 
 // Admin: el mismo CRUD para cada tabla -> /api/empresas, /api/equipos, ...
 for (const nombre of Object.keys(modelos)) {

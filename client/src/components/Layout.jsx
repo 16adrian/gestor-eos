@@ -7,6 +7,9 @@ const MENU = [
     enlaces: [
       ['/', 'Inicio'], ['/core/comparativa', 'Comparativa'], ['/core/vencimientos', 'Vencimientos'],
       ['/core/perdidas', 'Pérdidas'], ['/core/ranking', 'Ranking de modelos'],
+
+     ['/core/recomendador', 'Recomendador'],
+
     ],
   },
   {
@@ -15,6 +18,9 @@ const MENU = [
       ['/admin/equipos', 'Equipos'], ['/admin/incidentes', 'Incidentes'], ['/admin/ventas', 'Ventas'], ['/admin/mantenimientos', 'Mantenimientos'], ['/admin/reclamos', 'Reclamos'],
       ['/admin/empresas', 'Empresas'], ['/admin/modelos', 'Modelos'], ['/admin/coberturas', 'Coberturas'],
       ['/admin/marcas', 'Marcas'], ['/admin/tipos-equipo', 'Tipos'], ['/admin/piezas', 'Piezas'],
+
+      ['/admin/reglas', 'Reglas del core'],
+
     ],
   },
 ];

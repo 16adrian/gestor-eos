@@ -8,7 +8,7 @@ const { pool, consultar } = require('../src/config/db');
 
 async function main() {
   await consultar(fs.readFileSync(path.join(__dirname, 'nuevas-tablas.sql'), 'utf8'));
-  console.log('Listo: tablas mantenimientos y reclamos creadas (los datos existentes no se tocaron).');
+  console.log('Listo: tablas mantenimientos, reclamos y reglas creadas.');
   await pool.end();
 }
 

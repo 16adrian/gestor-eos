@@ -416,3 +416,55 @@
     margin-top: 10px;
   }
 }
+
+// ----- Recomendador por reglas -----
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.veredicto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: $espacio;
+  padding: $espacio;
+  border: 2px solid $color-exito;
+  border-radius: $radio;
+  background: $color-exito-fondo;
+
+  &__etiqueta {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: $color-exito;
+  }
+
+  &__modelo {
+    font-size: 24px;
+  }
+}
+
+.puntaje {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+
+  &__barra {
+    flex: 1;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: $color-borde;
+  }
+
+  &__relleno {
+    height: 100%;
+    background: $color-primario;
+  }
+}

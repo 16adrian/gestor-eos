@@ -15,7 +15,9 @@
     "seed": "npm run seed -w server",
     "build": "npm run build -w client",
     "start": "npm start -w server",
-    "migrar": "npm run migrar -w server"
+    
+    "migrar": "npm run migrar -w server",
+    "test": "npm test -w server"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

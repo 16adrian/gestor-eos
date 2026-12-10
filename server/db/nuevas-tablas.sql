@@ -74,3 +74,28 @@ RETURNS TABLE (
               ELSE 'vigente' END
   FROM meses m;
 $$;
+
+-- ---------- Reglas del recomendador (tabla nueva del CORE) ----------
+CREATE TABLE IF NOT EXISTS reglas (
+  id        SERIAL PRIMARY KEY,
+  nombre    VARCHAR(80) NOT NULL,
+  indicador VARCHAR(40) NOT NULL UNIQUE
+            CHECK (indicador IN ('rendimiento_pct', 'utilidad_36', 'tarifa_media', 'meses_recuperacion',
+                                 'robos_por_100', 'garantias_por_100', 'perdida_garantia_por_equipo',
+                                 'mantenimiento_por_equipo', 'reclamos_por_100', 'pct_vencido', 'equipos')),
+  peso      INT NOT NULL DEFAULT 0 CHECK (peso BETWEEN 0 AND 100),
+  limite    NUMERIC(12,2) CHECK (limite >= 0),
+  activa    BOOLEAN NOT NULL DEFAULT TRUE,
+  CONSTRAINT ck_reglas_hace_algo CHECK (peso > 0 OR limite IS NOT NULL)
+);
+
+-- Reglas iniciales. ON CONFLICT: si ya existen (migración corrida antes), no se duplican.
+INSERT INTO reglas (nombre, indicador, peso, limite) VALUES
+  ('Rendimiento de la inversión',        'rendimiento_pct',             25, NULL),
+  ('Utilidad por contrato de 36 meses',  'utilidad_36',                 20, NULL),
+  ('Riesgo de robo',                     'robos_por_100',               20, 12),
+  ('Recuperación rápida de la compra',   'meses_recuperacion',          10, 30),
+  ('Pérdida por garantías no cubiertas', 'perdida_garantia_por_equipo', 10, NULL),
+  ('Costo de mantenimiento',             'mantenimiento_por_equipo',     5, NULL),
+  ('Muestra mínima de equipos',          'equipos',                      0, 5)
+ON CONFLICT (indicador) DO NOTHING;
