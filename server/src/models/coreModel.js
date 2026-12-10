@@ -64,8 +64,23 @@ async function comparar(dimension, ids, corte) {
         COALESCE(SUM(i.perdida_neta) FILTER (WHERE i.tipo = 'robo'), 0)        AS perdida_robos
       FROM incidentes i JOIN e ON e.id = i.equipo_id
       GROUP BY 1
+    ),
+    -- Tablas nuevas: mantenimientos y reclamos de cada marca o modelo
+    mant AS (
+      SELECT e.${d.id} AS id, COUNT(*)::int AS mantenimientos, SUM(mt.costo) AS costo_mantenimiento
+      FROM mantenimientos mt JOIN e ON e.id = mt.equipo_id
+      GROUP BY 1
+    ),
+    rec AS (
+      SELECT e.${d.id} AS id, COUNT(*)::int AS reclamos
+      FROM reclamos r JOIN e ON e.id = r.equipo_id
+      GROUP BY 1
     )
     SELECT g.*,
+      COALESCE(mant.mantenimientos, 0) AS mantenimientos,
+      COALESCE(mant.costo_mantenimiento, 0) AS costo_mantenimiento,
+      COALESCE(rec.reclamos, 0) AS reclamos,
+      ROUND(COALESCE(rec.reclamos, 0) * 100.0 / NULLIF(g.activos, 0), 1)   AS reclamos_por_100,
       COALESCE(inc.garantias, 0) AS garantias,
       COALESCE(inc.no_cubiertas, 0) AS no_cubiertas,
       COALESCE(inc.perdida_garantias, 0) AS perdida_garantias,
@@ -78,7 +93,10 @@ async function comparar(dimension, ids, corte) {
       ROUND(g.ingreso_renta / NULLIF(g.activos, 0), 2)                      AS ingreso_por_equipo,
       ROUND(COALESCE(inc.perdida_garantias, 0) / NULLIF(g.activos, 0), 2)   AS perdida_garantia_por_equipo,
       ROUND(g.ganancia * 100.0 / NULLIF(g.ingreso_renta + g.ingreso_ventas, 0), 1) AS margen
-    FROM grupos g LEFT JOIN inc ON inc.id = g.id
+    FROM grupos g
+    LEFT JOIN inc  ON inc.id = g.id
+    LEFT JOIN mant ON mant.id = g.id
+    LEFT JOIN rec  ON rec.id = g.id
     ORDER BY g.activos DESC`, [corte, ids && ids.length ? ids : null]);
 }
 

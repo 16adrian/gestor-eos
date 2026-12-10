@@ -103,4 +103,24 @@ module.exports = {
     etiqueta: 'serie',
     filtros: { marca_id: 'marca_id = ?', modelo_id: 'modelo_id = ?', empresa_id: 'empresa_id = ?', equipo_id: 'equipo_id = ?' },
   }),
+
+  mantenimientos: new Modelo({
+    tabla: 'mantenimientos',
+    vista: 'v_mantenimientos',
+    columnas: ['equipo_id', 'fecha', 'tipo', 'tecnico', 'costo', 'observacion'],
+    buscarEn: ['serie', 'modelo', 'tecnico'],
+    orden: 'fecha DESC, id DESC',
+    etiqueta: "serie || ' - ' || tipo",
+    filtros: { marca_id: 'marca_id = ?', modelo_id: 'modelo_id = ?', equipo_id: 'equipo_id = ?', tipo: 'tipo = ?' },
+  }),
+
+  reclamos: new Modelo({
+    tabla: 'reclamos',
+    vista: 'v_reclamos',
+    columnas: ['equipo_id', 'fecha', 'motivo', 'descripcion', 'resuelto'],
+    buscarEn: ['serie', 'modelo', 'descripcion'],
+    orden: 'fecha DESC, id DESC',
+    etiqueta: "serie || ' - ' || motivo",
+    filtros: { marca_id: 'marca_id = ?', modelo_id: 'modelo_id = ?', equipo_id: 'equipo_id = ?', motivo: 'motivo = ?' },
+  }),
 };

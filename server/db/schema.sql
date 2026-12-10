@@ -5,9 +5,9 @@
 --  tiene restricciones (UNIQUE, FOREIGN KEY, CHECK) que nunca se saltan.
 -- =====================================================================
 
-DROP VIEW IF EXISTS v_equipos, v_modelos, v_coberturas, v_incidentes, v_ventas CASCADE;
+DROP VIEW IF EXISTS v_equipos, v_modelos, v_coberturas, v_incidentes, v_ventas, v_mantenimientos, v_reclamos CASCADE;
 DROP FUNCTION IF EXISTS fn_equipos(date);
-DROP TABLE IF EXISTS ventas, incidentes, equipos, coberturas, piezas, modelos,
+DROP TABLE IF EXISTS reclamos, mantenimientos, ventas, incidentes, equipos, coberturas, piezas, modelos,
                      tipos_equipo, marcas, empresas, usuarios CASCADE;
 
 -- ---------- Usuarios (login del administrador) ----------
@@ -107,6 +107,27 @@ CREATE TABLE ventas (
   fecha          DATE
 );
 
+-- ---------- Mantenimientos (tabla nueva) ----------
+CREATE TABLE mantenimientos (
+  id          SERIAL PRIMARY KEY,
+  equipo_id   INT NOT NULL REFERENCES equipos(id),
+  fecha       DATE NOT NULL,
+  tipo        VARCHAR(12) NOT NULL CHECK (tipo IN ('preventivo', 'correctivo')),
+  tecnico     VARCHAR(80) NOT NULL,
+  costo       NUMERIC(10,2) NOT NULL CHECK (costo >= 0),
+  observacion VARCHAR(250)
+);
+
+-- ---------- Reclamos de los clientes (tabla nueva) ----------
+CREATE TABLE reclamos (
+  id          SERIAL PRIMARY KEY,
+  equipo_id   INT NOT NULL REFERENCES equipos(id),
+  fecha       DATE NOT NULL,
+  motivo      VARCHAR(12) NOT NULL CHECK (motivo IN ('lentitud', 'falla', 'pantalla', 'bateria', 'otro')),
+  descripcion VARCHAR(250),
+  resuelto    BOOLEAN NOT NULL DEFAULT FALSE
+);
+
 CREATE INDEX ix_equipos_modelo   ON equipos(modelo_id);
 CREATE INDEX ix_equipos_empresa  ON equipos(empresa_id);
 CREATE INDEX ix_incidentes_equipo ON incidentes(equipo_id);
@@ -149,6 +170,16 @@ FROM ventas vt
 JOIN v_equipos v      ON v.id = vt.equipo_id
 LEFT JOIN empresas em ON em.id = vt.empresa_id;
 
+CREATE VIEW v_mantenimientos AS
+SELECT mt.*, v.serie, v.modelo_id, v.modelo, v.marca_id, v.marca, v.empresa
+FROM mantenimientos mt
+JOIN v_equipos v ON v.id = mt.equipo_id;
+
+CREATE VIEW v_reclamos AS
+SELECT r.*, v.serie, v.modelo_id, v.modelo, v.marca_id, v.marca, v.empresa
+FROM reclamos r
+JOIN v_equipos v ON v.id = r.equipo_id;
+
 -- =====================================================================
 --  CORE: resultado económico de cada equipo a una fecha de corte.
 --  Ciclo: se compra -> se renta (~36 meses) -> se vende como usado.
@@ -167,7 +198,7 @@ RETURNS TABLE (
   WITH base AS (
     SELECT v.*,
            COALESCE(vt.precio, 0) AS precio_venta,
-           COALESCE(i.perdidas, 0) AS perdidas,
+           COALESCE(i.perdidas, 0) + COALESCE(mt.costo, 0) AS perdidas,
            LEAST(corte, COALESCE(vt.fecha, i.fecha_robo, corte)) AS fin,
            vt.id AS venta_id
     FROM v_equipos v
@@ -175,6 +206,8 @@ RETURNS TABLE (
     LEFT JOIN (SELECT equipo_id, SUM(perdida_neta) AS perdidas,
                       MIN(fecha) FILTER (WHERE tipo = 'robo') AS fecha_robo
                FROM incidentes GROUP BY equipo_id) i ON i.equipo_id = v.id
+    LEFT JOIN (SELECT equipo_id, SUM(costo) AS costo
+               FROM mantenimientos GROUP BY equipo_id) mt ON mt.equipo_id = v.id
   ), meses AS (
     SELECT b.*,
            CASE WHEN b.fecha_entrega IS NULL OR b.fin < b.fecha_entrega THEN 0

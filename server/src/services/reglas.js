@@ -211,4 +211,43 @@ module.exports = {
       await consultar("UPDATE equipos SET estado = 'activo' WHERE id = $1", [venta.equipo_id]);
     },
   },
+
+  mantenimientos: {
+    async validar(cuerpo, actual) {
+      const datos = {
+        equipo_id: actual ? actual.equipo_id : numero(cuerpo.equipo_id), // el equipo no cambia al editar
+        fecha: vacioANull(cuerpo.fecha),
+        tipo: texto(cuerpo.tipo),
+        tecnico: texto(cuerpo.tecnico),
+        costo: numero(cuerpo.costo),
+        observacion: texto(cuerpo.observacion).slice(0, 250),
+      };
+      const errores = {};
+      if (!(await existe('equipos', datos.equipo_id))) errores.equipo_id = 'Elige un equipo de la lista';
+      exigirFecha(errores, 'fecha', datos.fecha);
+      if (!['preventivo', 'correctivo'].includes(datos.tipo)) errores.tipo = 'Elige preventivo o correctivo';
+      exigirTexto(errores, 'tecnico', datos.tecnico, 'El técnico');
+      if (datos.costo === null || datos.costo < 0 || datos.costo > 2000) errores.costo = 'El costo debe estar entre $0 y $2.000';
+      revisar(errores);
+      return datos;
+    },
+  },
+
+  reclamos: {
+    async validar(cuerpo, actual) {
+      const datos = {
+        equipo_id: actual ? actual.equipo_id : numero(cuerpo.equipo_id), // el equipo no cambia al editar
+        fecha: vacioANull(cuerpo.fecha),
+        motivo: texto(cuerpo.motivo),
+        descripcion: texto(cuerpo.descripcion).slice(0, 250),
+        resuelto: booleano(cuerpo.resuelto),
+      };
+      const errores = {};
+      if (!(await existe('equipos', datos.equipo_id))) errores.equipo_id = 'Elige un equipo de la lista';
+      exigirFecha(errores, 'fecha', datos.fecha);
+      if (!['lentitud', 'falla', 'pantalla', 'bateria', 'otro'].includes(datos.motivo)) errores.motivo = 'Elige un motivo de la lista';
+      revisar(errores);
+      return datos;
+    },
+  },
 };

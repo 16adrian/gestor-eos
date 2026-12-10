@@ -12,7 +12,7 @@ const MENU = [
   {
     grupo: 'Administración',
     enlaces: [
-      ['/admin/equipos', 'Equipos'], ['/admin/incidentes', 'Incidentes'], ['/admin/ventas', 'Ventas'],
+      ['/admin/equipos', 'Equipos'], ['/admin/incidentes', 'Incidentes'], ['/admin/ventas', 'Ventas'], ['/admin/mantenimientos', 'Mantenimientos'], ['/admin/reclamos', 'Reclamos'],
       ['/admin/empresas', 'Empresas'], ['/admin/modelos', 'Modelos'], ['/admin/coberturas', 'Coberturas'],
       ['/admin/marcas', 'Marcas'], ['/admin/tipos-equipo', 'Tipos'], ['/admin/piezas', 'Piezas'],
     ],

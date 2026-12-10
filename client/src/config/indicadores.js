@@ -30,6 +30,12 @@ const indicadores = [
   { clave: 'robos_por_100', titulo: 'Robos por cada 100 equipos', formato: 'decimal', mejor: 'bajo' },
   { clave: 'perdida_robos', titulo: 'Pérdida por robos (reposición - deducible)', formato: 'dinero', mejor: 'bajo', detalle: (g, f) => incidentes(g, f, 'tipo=robo', 'Robos') },
 
+  { seccion: 'Mantenimientos y reclamos (tablas nuevas)' },
+  { clave: 'mantenimientos', titulo: 'Mantenimientos realizados', formato: 'numero', detalle: (g, f) => `/admin/mantenimientos?${f}=${g.id}&nota=Mantenimientos de ${g.nombre}` },
+  { clave: 'costo_mantenimiento', titulo: 'Costo de mantenimiento', formato: 'dinero', mejor: 'bajo', detalle: (g, f) => `/admin/mantenimientos?${f}=${g.id}&nota=Mantenimientos de ${g.nombre}` },
+  { clave: 'reclamos', titulo: 'Reclamos de clientes', formato: 'numero', mejor: 'bajo', detalle: (g, f) => `/admin/reclamos?${f}=${g.id}&nota=Reclamos de ${g.nombre}` },
+  { clave: 'reclamos_por_100', titulo: 'Reclamos por cada 100 equipos', formato: 'decimal', mejor: 'bajo' },
+
   { seccion: 'Resultado' },
   { clave: 'inversion', titulo: 'Inversión (costo de compra de los equipos)', formato: 'dinero' },
   { clave: 'ganancia', titulo: 'Ganancia neta (ingresos - inversión - pérdidas)', formato: 'dinero', mejor: 'alto' },

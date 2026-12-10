@@ -154,6 +154,54 @@ const recursos = {
 
   marcas: { titulo: 'Marcas', singular: 'marca', columnas: [{ campo: 'nombre', titulo: 'Nombre' }], campos: [{ nombre: 'nombre', etiqueta: 'Nombre', requerido: true }] },
   'tipos-equipo': { titulo: 'Tipos de equipo', singular: 'tipo', columnas: [{ campo: 'nombre', titulo: 'Nombre' }], campos: [{ nombre: 'nombre', etiqueta: 'Nombre', requerido: true }] },
+  mantenimientos: {
+    titulo: 'Mantenimientos',
+    singular: 'mantenimiento',
+    columnas: [
+      { campo: 'fecha', titulo: 'Fecha', formato: 'fecha' },
+      { campo: 'serie', titulo: 'Equipo', enlace: (f) => `/equipos/${f.equipo_id}` },
+      { campo: 'marca', titulo: 'Marca' },
+      { campo: 'modelo', titulo: 'Modelo' },
+      { campo: 'tipo', titulo: 'Tipo', etiqueta: true },
+      { campo: 'tecnico', titulo: 'Técnico' },
+      { campo: 'costo', titulo: 'Costo', formato: 'dinero' },
+    ],
+    campos: [
+      { nombre: 'marca_id', etiqueta: 'Marca', tipo: 'select', recurso: 'marcas', requerido: true, soloCrear: true },
+      { nombre: 'modelo_id', etiqueta: 'Modelo', tipo: 'select', recurso: 'modelos', dependeDe: ['marca_id'], requerido: true, soloCrear: true },
+      { nombre: 'equipo_id', etiqueta: 'Equipo (serie)', tipo: 'select', recurso: 'equipos', dependeDe: ['modelo_id'], fijos: { estado: 'activo' }, requerido: true, soloCrear: true },
+      { nombre: 'tipo', etiqueta: 'Tipo', tipo: 'select', requerido: true, opciones: [{ id: 'preventivo', nombre: 'Preventivo' }, { id: 'correctivo', nombre: 'Correctivo' }] },
+      { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'date', requerido: true, max: hoyMax },
+      { nombre: 'tecnico', etiqueta: 'Técnico', requerido: true },
+      { nombre: 'costo', etiqueta: 'Costo ($)', tipo: 'number', requerido: true, min: 0 },
+      { nombre: 'observacion', etiqueta: 'Observación', tipo: 'textarea' },
+    ],
+  },
+
+  reclamos: {
+    titulo: 'Reclamos de clientes',
+    singular: 'reclamo',
+    columnas: [
+      { campo: 'fecha', titulo: 'Fecha', formato: 'fecha' },
+      { campo: 'serie', titulo: 'Equipo', enlace: (f) => `/equipos/${f.equipo_id}` },
+      { campo: 'marca', titulo: 'Marca' },
+      { campo: 'modelo', titulo: 'Modelo' },
+      { campo: 'motivo', titulo: 'Motivo', etiqueta: true },
+      { campo: 'resuelto', titulo: '¿Resuelto?', formato: 'siNo' },
+    ],
+    campos: [
+      { nombre: 'marca_id', etiqueta: 'Marca', tipo: 'select', recurso: 'marcas', requerido: true, soloCrear: true },
+      { nombre: 'modelo_id', etiqueta: 'Modelo', tipo: 'select', recurso: 'modelos', dependeDe: ['marca_id'], requerido: true, soloCrear: true },
+      { nombre: 'equipo_id', etiqueta: 'Equipo (serie)', tipo: 'select', recurso: 'equipos', dependeDe: ['modelo_id'], fijos: { estado: 'activo' }, requerido: true, soloCrear: true },
+      { nombre: 'motivo', etiqueta: 'Motivo', tipo: 'select', requerido: true, opciones: [
+        { id: 'lentitud', nombre: 'Lentitud' }, { id: 'falla', nombre: 'Falla' }, { id: 'pantalla', nombre: 'Pantalla' },
+        { id: 'bateria', nombre: 'Batería' }, { id: 'otro', nombre: 'Otro' }] },
+      { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'date', requerido: true, max: hoyMax },
+      { nombre: 'resuelto', etiqueta: 'Reclamo resuelto', tipo: 'checkbox' },
+      { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea' },
+    ],
+  },
+
   piezas: { titulo: 'Piezas', singular: 'pieza', columnas: [{ campo: 'nombre', titulo: 'Nombre' }], campos: [{ nombre: 'nombre', etiqueta: 'Nombre', requerido: true }] },
 };
 

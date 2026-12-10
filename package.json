@@ -14,7 +14,8 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "seed": "npm run seed -w server",
     "build": "npm run build -w client",
-    "start": "npm start -w server"
+    "start": "npm start -w server",
+    "migrar": "npm run migrar -w server"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
