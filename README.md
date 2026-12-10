@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  🌐 <b>Aplicación publicada:</b> <a href="https://TU-APP.onrender.com">https://TU-APP.onrender.com</a> ·
-  🎬 <b>Video:</b> <a href="https://www.youtube.com/watch?v=TU-VIDEO">ver en YouTube / Loom</a>
+  🌐 <b>Aplicación publicada:</b> <a href="https://gestor-eos.onrender.com">https://gestor-eos.onrender.com</a> ·
+  🎬 <b>Video:</b> <a href="https://youtu.be/rx-b3QXfR2o">ver en YouTube / Loom</a>
 </p>
 
 ---
@@ -576,9 +576,9 @@ En Render, un **solo servidor** entrega el API (`/api/...`) y la página de Reac
 
 Video explicando la administración que alimenta al core:
 
-[![Ver el video](https://img.youtube.com/vi/TU-VIDEO/hqdefault.jpg)](https://www.youtube.com/watch?v=TU-VIDEO)
+[![Ver el video](https://img.youtube.com/vi/rx-b3QXfR2o/hqdefault.jpg)](https://youtu.be/rx-b3QXfR2o)
 
-▶️ **Enlace:** https://www.youtube.com/watch?v=TU-VIDEO
+▶️ **Enlace:** https://youtu.be/rx-b3QXfR2o
 
 ## Autor
 
